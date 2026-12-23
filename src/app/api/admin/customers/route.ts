@@ -1,6 +1,19 @@
 import { NextResponse } from "next/server";
+import crypto from "crypto";
+import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { getRegisteredCustomers } from "@/lib/user-store";
+
+function hasValidLocalAdminCookie(): boolean {
+  const token = cookies().get("sf_local_admin")?.value;
+  if (!token) return false;
+  const secret = process.env.AUTH_SECRET || "shree-food-local-secret";
+  const expected = crypto.createHmac("sha256", secret).update("shree-food-admin").digest("hex");
+  const tokenBuf = Buffer.from(token);
+  const expectedBuf = Buffer.from(expected);
+  if (tokenBuf.length !== expectedBuf.length) return false;
+  return crypto.timingSafeEqual(tokenBuf, expectedBuf);
+}
 
 export async function GET() {
   try {
@@ -18,10 +31,12 @@ export async function GET() {
       isAdmin = profile?.role === "admin";
     }
 
-    const isMock = !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    const isLocalAdmin = hasValidLocalAdminCookie();
+    const isMock =
+      !process.env.NEXT_PUBLIC_SUPABASE_URL ||
       process.env.NEXT_PUBLIC_SUPABASE_URL.includes("placeholder");
 
-    if (!isAdmin && !isMock) {
+    if (!isAdmin && !isLocalAdmin && !isMock) {
       return NextResponse.json(
         { error: "Forbidden: Only administrators can access customer records." },
         { status: 403 }

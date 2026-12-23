@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import KitchenStatusBadge from "@/components/layout/KitchenStatusBadge";
 import {
   Phone,
   Mail,
@@ -82,15 +83,7 @@ export default function Footer() {
                   <p className="text-slate-400 text-xs">11:00 AM — 11:00 PM (IST)</p>
                 </div>
               </div>
-              <div className="bg-slate-800/60 p-3 rounded-xl border border-slate-700/50">
-                <p className="text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                  Kitchen is OPEN & taking orders!
-                </p>
-                <p className="text-[11px] text-slate-400 mt-1">
-                  वाढदिवस व पार्टी ऑर्डर्स स्विकारल्या जातात
-                </p>
-              </div>
+              <KitchenStatusBadge />
             </div>
           </div>
 
@@ -108,11 +101,13 @@ export default function Footer() {
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-primary shrink-0" />
-                <span>orders@shreefood.com</span>
+                <a href="mailto:shrifood1983@gmail.com" className="hover:text-primary transition-colors">
+                  shrifood1983@gmail.com
+                </a>
               </li>
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                <span>Plot 42, Food Tech Park, Cyber City, Bangalore — 560100</span>
+                <span>Shivane, Pune - 411023</span>
               </li>
             </ul>
           </div>

@@ -11,11 +11,39 @@ import {
   ShoppingBag,
   Flame,
   CheckCircle2,
+  XCircle,
 } from "lucide-react";
 
 export default function MyOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
+
+  const handleCancelOrder = async (orderId: string) => {
+    if (!window.confirm("Are you sure you want to cancel this order?")) return;
+    setCancellingId(orderId);
+    try {
+      const res = await fetch(`/api/orders/${orderId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order_status: "cancelled" }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        setOrders((prev) =>
+          prev.map((o) =>
+            o.id === orderId ? { ...o, order_status: "cancelled" } : o
+          )
+        );
+      } else {
+        alert(json.error || "Could not cancel this order.");
+      }
+    } catch {
+      alert("Failed to cancel order. Please try again.");
+    } finally {
+      setCancellingId(null);
+    }
+  };
 
   useEffect(() => {
     async function loadOrders() {
@@ -115,13 +143,27 @@ export default function MyOrdersPage() {
                   </span>
                 </div>
 
-                <Link
-                  href={`/order-tracking/${order.id}`}
-                  className="px-5 py-2.5 rounded-2xl bg-orange-50 hover:bg-primary hover:text-white text-primary text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs"
-                >
-                  <span>Track Order</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
+                <div className="flex items-center gap-2.5">
+                  {order.order_status === "pending" && (
+                    <button
+                      type="button"
+                      onClick={() => handleCancelOrder(order.id)}
+                      disabled={cancellingId === order.id}
+                      className="px-4 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-all flex items-center gap-1.5 disabled:opacity-60"
+                    >
+                      <XCircle className="w-4 h-4" />
+                      <span>{cancellingId === order.id ? "Cancelling..." : "Cancel"}</span>
+                    </button>
+                  )}
+
+                  <Link
+                    href={`/order-tracking/${order.id}`}
+                    className="px-5 py-2.5 rounded-2xl bg-orange-50 hover:bg-primary hover:text-white text-primary text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs"
+                  >
+                    <span>Track Order</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
               </div>
             </div>
           ))}

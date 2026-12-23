@@ -20,9 +20,15 @@ export async function GET(request: Request) {
       query = query.eq("is_vegetarian", true);
     }
 
+    const { data: dbCategories } = await supabase
+      .from("categories")
+      .select("id, name, slug, image_url, display_order")
+      .order("display_order", { ascending: true });
+
     const { data: dbProducts, error } = await query;
 
     let products = dbProducts && dbProducts.length > 0 ? dbProducts : MOCK_PRODUCTS;
+    const categories = dbCategories && dbCategories.length > 0 ? dbCategories : undefined;
 
     // Filter by category if using fallback data
     if (products === MOCK_PRODUCTS && categoryId && categoryId !== "all") {
@@ -43,7 +49,7 @@ export async function GET(request: Request) {
       );
     }
 
-    return NextResponse.json({ success: true, data: products });
+    return NextResponse.json({ success: true, data: products, categories });
   } catch (err: unknown) {
     console.error("GET /api/products error:", err);
     return NextResponse.json({ success: true, data: MOCK_PRODUCTS });

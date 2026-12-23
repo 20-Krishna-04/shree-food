@@ -31,8 +31,44 @@ export default function AdminDashboardPage() {
   const [activeTab, setActiveTab] = useState<"all" | "pending" | "in_process" | "completed">("pending");
   const [searchQuery, setSearchQuery] = useState("");
   const [newOrderAlert, setNewOrderAlert] = useState(false);
+  const [isKitchenOpen, setIsKitchenOpen] = useState(true);
+  const [isTogglingKitchen, setIsTogglingKitchen] = useState(false);
 
   const supabase = createClient();
+
+  const fetchKitchenStatus = useCallback(async () => {
+    try {
+      const res = await fetch("/api/kitchen-status", { cache: "no-store" });
+      const json = await res.json();
+      if (json.success && typeof json.is_open === "boolean") {
+        setIsKitchenOpen(json.is_open);
+      }
+    } catch {
+      // Keep current state
+    }
+  }, []);
+
+  const handleToggleKitchen = async () => {
+    setIsTogglingKitchen(true);
+    const nextState = !isKitchenOpen;
+    try {
+      const res = await fetch("/api/kitchen-status", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ is_open: nextState }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        setIsKitchenOpen(Boolean(json.is_open));
+      } else {
+        alert(json.error || "Could not update kitchen status.");
+      }
+    } catch {
+      alert("Failed to update kitchen status.");
+    } finally {
+      setIsTogglingKitchen(false);
+    }
+  };
 
   const fetchOrders = useCallback(async () => {
     setIsRefreshing(true);
@@ -52,6 +88,7 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     fetchOrders();
+    fetchKitchenStatus();
 
     // 1. Subscribe to Supabase Realtime updates on orders table
     const channel = supabase
@@ -213,7 +250,34 @@ export default function AdminDashboardPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Kitchen Open / Close Toggle */}
+            <button
+              type="button"
+              onClick={handleToggleKitchen}
+              disabled={isTogglingKitchen}
+              id="admin-kitchen-toggle-btn"
+              className={`px-3.5 py-2 rounded-xl border text-xs font-extrabold transition-all shadow-xs flex items-center gap-2 disabled:opacity-60 ${
+                isKitchenOpen
+                  ? "bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100"
+                  : "bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100"
+              }`}
+              title="Click to toggle kitchen OPEN / CLOSED for customers"
+            >
+              <span
+                className={`w-2.5 h-2.5 rounded-full ${
+                  isKitchenOpen ? "bg-emerald-500 animate-pulse" : "bg-rose-500"
+                }`}
+              />
+              <span>
+                {isTogglingKitchen
+                  ? "Saving..."
+                  : isKitchenOpen
+                  ? "Kitchen: OPEN"
+                  : "Kitchen: CLOSED"}
+              </span>
+            </button>
+
             {/* Realtime Connection Indicator (Prompt 5.A) */}
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-xs">
               <span

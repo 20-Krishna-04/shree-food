@@ -17,6 +17,7 @@ import {
   Table as TableIcon,
   Bell,
   SlidersHorizontal,
+  XCircle,
 } from "lucide-react";
 
 export default function AdminOrdersPage() {
@@ -25,7 +26,7 @@ export default function AdminOrdersPage() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [search, setSearch] = useState("");
   const [viewMode, setViewMode] = useState<"board" | "table">("board");
-  const [onlyPaid, setOnlyPaid] = useState(true);
+  const [onlyPaid, setOnlyPaid] = useState(false);
 
   const supabase = createClient();
 
@@ -117,6 +118,7 @@ export default function AdminOrdersPage() {
   const pendingOrders = filteredOrders.filter((o) => o.order_status === "pending");
   const inProcessOrders = filteredOrders.filter((o) => o.order_status === "in_process");
   const completedOrders = filteredOrders.filter((o) => o.order_status === "completed");
+  const cancelledOrders = filteredOrders.filter((o) => o.order_status === "cancelled");
 
   return (
     <div className="flex flex-col md:flex-row min-h-[calc(100vh-5rem)] bg-slate-50">
@@ -201,13 +203,14 @@ export default function AdminOrdersPage() {
                 onChange={(e) => setOnlyPaid(e.target.checked)}
                 className="rounded text-primary focus:ring-primary h-4 w-4"
               />
-              <span>Kitchen Queue (Paid orders only)</span>
+              <span>Show Paid Orders Only</span>
             </label>
           </div>
         </div>
 
         {/* --- VIEW 1: THREE-COLUMN KANBAN BOARD (Section 5.B) --- */}
         {viewMode === "board" ? (
+          <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
             {/* COLUMN 1: PENDING */}
             <div className="bg-slate-100/80 rounded-3xl p-4 border border-slate-200/80 space-y-4">
@@ -311,6 +314,32 @@ export default function AdminOrdersPage() {
               </div>
             </div>
           </div>
+
+          {cancelledOrders.length > 0 && (
+            <div className="bg-rose-50/70 rounded-3xl p-4 border border-rose-200/80 space-y-4">
+              <div className="flex items-center justify-between px-2">
+                <div className="flex items-center gap-2">
+                  <XCircle className="w-4 h-4 text-rose-600" />
+                  <h2 className="font-display font-extrabold text-sm sm:text-base text-rose-900 uppercase tracking-wider">
+                    Cancelled Orders
+                  </h2>
+                </div>
+                <span className="px-2.5 py-0.5 rounded-full bg-rose-200/70 text-rose-900 font-extrabold text-xs">
+                  {cancelledOrders.length}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {cancelledOrders.map((order) => (
+                  <AdminOrderCard
+                    key={order.id}
+                    order={order}
+                    onUpdateStatus={handleStatusChange}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+          </div>
         ) : (
           /* --- VIEW 2: LOG TABLE VIEW --- */
           <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs">
@@ -374,31 +403,66 @@ export default function AdminOrdersPage() {
                         <td className="py-4 px-6">
                           <div className="flex items-center gap-2">
                             {order.order_status === "pending" && (
-                              <button
-                                type="button"
-                                onClick={() => handleStatusChange(order.id, "in_process")}
-                                className="px-3 py-1.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-hover shadow-xs flex items-center gap-1"
-                              >
-                                <Flame className="w-3.5 h-3.5" />
-                                <span>Accept & Process</span>
-                              </button>
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => handleStatusChange(order.id, "in_process")}
+                                  className="px-3 py-1.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-hover shadow-xs flex items-center gap-1"
+                                >
+                                  <Flame className="w-3.5 h-3.5" />
+                                  <span>Accept & Process</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (window.confirm("Cancel this order?")) {
+                                      handleStatusChange(order.id, "cancelled");
+                                    }
+                                  }}
+                                  className="px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold hover:bg-rose-100 flex items-center gap-1"
+                                >
+                                  <XCircle className="w-3.5 h-3.5" />
+                                  <span>Cancel</span>
+                                </button>
+                              </>
                             )}
 
                             {order.order_status === "in_process" && (
-                              <button
-                                type="button"
-                                onClick={() => handleStatusChange(order.id, "completed")}
-                                className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 shadow-xs flex items-center gap-1"
-                              >
-                                <CheckCircle2 className="w-3.5 h-3.5" />
-                                <span>Mark Completed</span>
-                              </button>
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => handleStatusChange(order.id, "completed")}
+                                  className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 shadow-xs flex items-center gap-1"
+                                >
+                                  <CheckCircle2 className="w-3.5 h-3.5" />
+                                  <span>Mark Completed</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (window.confirm("Cancel this order?")) {
+                                      handleStatusChange(order.id, "cancelled");
+                                    }
+                                  }}
+                                  className="px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold hover:bg-rose-100 flex items-center gap-1"
+                                >
+                                  <XCircle className="w-3.5 h-3.5" />
+                                  <span>Cancel</span>
+                                </button>
+                              </>
                             )}
 
                             {order.order_status === "completed" && (
                               <span className="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-500 text-xs font-bold flex items-center gap-1">
                                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                                 Completed
+                              </span>
+                            )}
+
+                            {order.order_status === "cancelled" && (
+                              <span className="px-2.5 py-1 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold flex items-center gap-1">
+                                <XCircle className="w-3.5 h-3.5 text-rose-600" />
+                                Cancelled
                               </span>
                             )}
                           </div>

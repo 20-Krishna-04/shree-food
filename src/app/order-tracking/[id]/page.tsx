@@ -29,7 +29,7 @@ export default function LiveOrderTrackingPage() {
             user_id: "u1111111-1111-1111-1111-111111111111",
             customer_name: "Customer",
             customer_phone: "9876543210",
-            delivery_address: "Flat 402, Sunshine Residency, 12th Main Road, Indiranagar, Bangalore",
+            delivery_address: "Shivane, Pune - 411023",
             items: [
               {
                 product: {

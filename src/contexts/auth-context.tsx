@@ -12,7 +12,7 @@ interface AuthContextType {
   isAdmin: boolean;
   isLoading: boolean;
   isMockMode: boolean;
-  login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  login: (email: string, password: string) => Promise<{ success: boolean; role?: UserRole; error?: string }>;
   register: (
     name: string,
     email: string,
@@ -137,7 +137,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [fetchProfile, isMockMode, supabase]);
 
-  const login = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
+  const login = async (email: string, password: string): Promise<{ success: boolean; role?: UserRole; error?: string }> => {
     setIsLoading(true);
     try {
       const res = await fetch("/api/auth/login", {
@@ -182,7 +182,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       setIsLoading(false);
-      return { success: true };
+      return { success: true, role: activeProfile.role };
     } catch (err: unknown) {
       setIsLoading(false);
       const msg = err instanceof Error ? err.message : "Failed to sign in";

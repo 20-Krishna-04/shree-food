@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
+import crypto from "crypto";
 import { authenticateUser } from "@/lib/user-store";
 import { createClient } from "@/lib/supabase/server";
+
+function signAdminSession(): string {
+  const secret = process.env.AUTH_SECRET || "shree-food-local-secret";
+  return crypto.createHmac("sha256", secret).update("shree-food-admin").digest("hex");
+}
 
 export async function POST(request: Request) {
   try {
@@ -14,16 +20,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Password is required" }, { status: 400 });
     }
 
-    const authResult = authenticateUser(email, password);
-
-    if (authResult.success && authResult.user) {
-      return NextResponse.json({
-        success: true,
-        user: authResult.user,
-      });
-    }
-
-    // Try Supabase auth if in real mode
+    // 1. Try real Supabase Auth first so accounts & orders persist permanently
     try {
       const supabase = createClient();
       const { data, error } = await supabase.auth.signInWithPassword({
@@ -50,7 +47,28 @@ export async function POST(request: Request) {
         });
       }
     } catch {
-      // In local mode
+      // Fallback to local auth store below
+    }
+
+    // 2. Fallback to local store / SINGLE_ADMIN
+    const authResult = authenticateUser(email, password);
+
+    if (authResult.success && authResult.user) {
+      const response = NextResponse.json({
+        success: true,
+        user: authResult.user,
+      });
+
+      if (authResult.user.role === "admin") {
+        response.cookies.set("sf_local_admin", signAdminSession(), {
+          httpOnly: true,
+          sameSite: "lax",
+          path: "/",
+          maxAge: 60 * 60 * 24, // 24 hours
+        });
+      }
+
+      return response;
     }
 
     return NextResponse.json(

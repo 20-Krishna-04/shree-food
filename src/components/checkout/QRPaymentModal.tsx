@@ -8,10 +8,9 @@ import {
   CheckCircle2,
   Copy,
   Check,
-  CreditCard,
-  AlertCircle,
-  ExternalLink,
-  Sparkles,
+  MessageCircle,
+  Banknote,
+  Smartphone,
 } from "lucide-react";
 
 interface QRPaymentModalProps {
@@ -25,6 +24,7 @@ interface QRPaymentModalProps {
     provider_order_id?: string;
     signature?: string;
     is_simulation?: boolean;
+    payment_method?: "upi" | "cod" | "razorpay";
   }) => Promise<void>;
   isVerifying: boolean;
 }
@@ -33,12 +33,16 @@ export default function QRPaymentModal({
   orderId,
   amount,
   customerName,
-  isRazorpayConfigured,
   onVerifyPayment,
   isVerifying,
 }: QRPaymentModalProps) {
   const [copiedUpi, setCopiedUpi] = useState(false);
-  const upiId = "cloudkitchen@icici";
+  const [paymentMode, setPaymentMode] = useState<"upi" | "cod">("upi");
+  const [utrNumber, setUtrNumber] = useState("");
+
+  const upiId = process.env.NEXT_PUBLIC_UPI_ID || "shreefood@upi";
+  const upiName = process.env.NEXT_PUBLIC_UPI_NAME || "Shree Food";
+  const whatsappNumber = "919284366544";
 
   const handleCopyUpi = () => {
     navigator.clipboard.writeText(upiId);
@@ -46,29 +50,42 @@ export default function QRPaymentModal({
     setTimeout(() => setCopiedUpi(false), 2000);
   };
 
-  // Generate UPI payment URI string
-  const upiUri = `upi://pay?pa=${upiId}&pn=Cloud+Kitchen&am=${amount}&cu=INR&tn=Order_${orderId.slice(0, 8)}`;
-  const qrSvgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(
+  // Dynamic UPI URI with exact payable amount and order reference
+  const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(
+    upiName
+  )}&am=${amount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Order_${orderId.slice(0, 12)}`)}`;
+
+  const qrSvgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(
     upiUri
   )}&margin=10`;
+
+  const whatsappMessage = encodeURIComponent(
+    `Hello ${upiName}, I have placed Order #${orderId.slice(0, 16)} for ${formatCurrency(
+      amount
+    )} (${customerName}).${
+      paymentMode === "upi"
+        ? ` Payment via UPI${utrNumber.trim() ? ` (UTR: ${utrNumber.trim()})` : ""}. Sharing screenshot here.`
+        : " Payment mode: Cash on Delivery."
+    }`
+  );
 
   return (
     <div className="bg-white rounded-3xl border border-orange-200/80 shadow-2xl p-6 sm:p-8 max-w-lg mx-auto overflow-hidden">
       {/* Header */}
-      <div className="text-center pb-6 border-b border-slate-100">
+      <div className="text-center pb-5 border-b border-slate-100">
         <span className="inline-block px-3 py-1 bg-orange-100 text-orange-800 text-xs font-bold rounded-full uppercase tracking-wider mb-2">
-          Secure Payment Portal
+          Confirm Your Order
         </span>
         <h2 className="font-display font-extrabold text-2xl text-navy">
-          Scan & Pay with UPI QR
+          Choose Payment Method
         </h2>
         <p className="text-xs sm:text-sm text-slate-500 mt-1">
-          Scan the QR code below using any UPI app or run simulated payment
+          Pay directly via any UPI app or choose Cash on Delivery
         </p>
       </div>
 
       {/* Amount Display */}
-      <div className="my-6 bg-cream/70 border border-orange-200/60 rounded-2xl p-4 text-center">
+      <div className="my-5 bg-cream/70 border border-orange-200/60 rounded-2xl p-4 text-center">
         <span className="text-xs uppercase tracking-wider font-semibold text-slate-500">
           Total Amount Payable
         </span>
@@ -80,97 +97,191 @@ export default function QRPaymentModal({
         </p>
       </div>
 
-      {/* QR Code Section */}
-      <div className="flex flex-col items-center justify-center py-4 bg-slate-50/70 rounded-2xl border border-slate-200/80 mb-6">
-        <div className="relative p-3 bg-white rounded-2xl shadow-md border border-slate-200">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/qr-code.png"
-            alt="UPI QR Payment Code"
-            onError={(e) => {
-              // Fallback to dynamic QR if image path encounters an error
-              (e.currentTarget as HTMLImageElement).src = qrSvgUrl;
-            }}
-            className="w-48 h-48 sm:w-52 sm:h-52 object-contain rounded-xl"
-          />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white/95 p-1.5 rounded-full shadow-md border border-orange-100">
-            <QrCode className="w-6 h-6 text-primary" />
+      {/* Method Tabs: UPI vs Cash on Delivery */}
+      <div className="grid grid-cols-2 gap-2.5 p-1.5 bg-slate-100 rounded-2xl mb-5">
+        <button
+          type="button"
+          onClick={() => setPaymentMode("upi")}
+          className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all ${
+            paymentMode === "upi"
+              ? "bg-white text-navy shadow-sm"
+              : "text-slate-500 hover:text-navy"
+          }`}
+        >
+          <QrCode className="w-4 h-4 text-primary" />
+          <span>UPI QR / App</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setPaymentMode("cod")}
+          className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all ${
+            paymentMode === "cod"
+              ? "bg-white text-navy shadow-sm"
+              : "text-slate-500 hover:text-navy"
+          }`}
+        >
+          <Banknote className="w-4 h-4 text-emerald-600" />
+          <span>Cash on Delivery</span>
+        </button>
+      </div>
+
+      {paymentMode === "upi" ? (
+        <>
+          {/* Real PhonePe QR Code */}
+          <div className="flex flex-col items-center justify-center py-4 bg-slate-50/70 rounded-2xl border border-slate-200/80 mb-5">
+            <div className="relative p-2 bg-white rounded-2xl shadow-md border border-slate-200">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/phonepe-qr.jpg"
+                alt={`PhonePe QR Code — ${upiName}`}
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).src = qrSvgUrl;
+                }}
+                className="w-56 sm:w-64 h-auto object-contain rounded-xl"
+              />
+            </div>
+
+            <p className="mt-2.5 text-[11px] font-semibold text-slate-500">
+              Pay exactly <strong className="text-navy">{formatCurrency(amount)}</strong> via PhonePe, GPay, Paytm, or BHIM
+            </p>
+
+            {/* UPI ID copy row */}
+            <div className="mt-3 flex items-center gap-2 bg-white px-3.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700">
+              <span>UPI ID:</span>
+              <span className="font-mono text-primary font-bold">{upiId}</span>
+              <button
+                type="button"
+                onClick={handleCopyUpi}
+                className="text-slate-400 hover:text-slate-700 ml-1"
+                title="Copy UPI ID"
+              >
+                {copiedUpi ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
+              </button>
+            </div>
+
+            {/* Direct mobile UPI app button */}
+            <a
+              href={upiUri}
+              className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
+            >
+              <Smartphone className="w-3.5 h-3.5" />
+              <span>Open GPay / PhonePe / Paytm App</span>
+            </a>
           </div>
-        </div>
 
-        {/* UPI Details */}
-        <div className="mt-4 flex items-center gap-2 bg-white px-3.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700">
-          <span>UPI ID:</span>
-          <span className="font-mono text-primary font-bold">{upiId}</span>
-          <button
-            type="button"
-            onClick={handleCopyUpi}
-            className="text-slate-400 hover:text-slate-700 ml-1"
-            title="Copy UPI ID"
-          >
-            {copiedUpi ? (
-              <Check className="w-3.5 h-3.5 text-emerald-600" />
-            ) : (
-              <Copy className="w-3.5 h-3.5" />
-            )}
-          </button>
-        </div>
-      </div>
+          {/* Optional UTR input */}
+          <div className="mb-4">
+            <label
+              htmlFor="upi-utr-input"
+              className="block text-xs font-bold text-slate-700 mb-1"
+            >
+              UPI Transaction / UTR Number <span className="text-slate-400 font-normal">(optional)</span>
+            </label>
+            <input
+              id="upi-utr-input"
+              type="text"
+              value={utrNumber}
+              onChange={(e) => setUtrNumber(e.target.value)}
+              placeholder="e.g. 435612345678"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+            />
+          </div>
 
-      {/* Payment Instructions */}
-      <div className="space-y-2 mb-6 text-xs text-slate-600 bg-orange-50/60 p-4 rounded-2xl border border-orange-100">
-        <p className="font-bold text-slate-800 flex items-center gap-1.5">
-          <ShieldCheck className="w-4 h-4 text-emerald-600" />
-          Scan and Pay Instructions:
-        </p>
-        <ol className="list-decimal list-inside space-y-1 pl-1 text-[11px] sm:text-xs">
-          <li>Open GPay, PhonePe, Paytm, or BHIM on your smartphone.</li>
-          <li>Point your camera at the QR code above or pay to UPI ID <strong className="font-mono">{upiId}</strong>.</li>
-          <li>Authorize the payment for {formatCurrency(amount)}.</li>
-          <li>Click the <strong>Done (I Have Paid)</strong> button below to complete confirmation.</li>
-        </ol>
-      </div>
+          {/* Confirm UPI payment button */}
+          <div className="space-y-2.5">
+            <button
+              type="button"
+              onClick={() =>
+                onVerifyPayment({
+                  order_id: orderId,
+                  payment_method: "upi",
+                  provider_payment_id: utrNumber.trim() || undefined,
+                })
+              }
+              disabled={isVerifying}
+              id="done-paid-btn"
+              className="w-full py-3.5 px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white font-extrabold text-sm shadow-lg shadow-orange-500/25 active:scale-98 transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+            >
+              {isVerifying ? (
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <span>Confirming Order...</span>
+                </div>
+              ) : (
+                <>
+                  <CheckCircle2 className="w-5 h-5" />
+                  <span>I Have Paid — Confirm Order</span>
+                </>
+              )}
+            </button>
 
-      {/* Payment Action Buttons */}
-      <div className="space-y-3">
-        {/* Done (I Have Paid) Simulation Button */}
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-center">
-          <span className="inline-block px-2.5 py-0.5 bg-amber-200/80 text-amber-900 rounded-full text-[10px] font-extrabold uppercase tracking-wide mb-1">
-            DEMO SIMULATION MODE
-          </span>
-          <p className="text-[11px] text-amber-800 leading-tight mb-2.5">
-            This mode simulates successful payment confirmation for demonstration and testing purposes.
-          </p>
+            <a
+              href={`https://wa.me/${whatsappNumber}?text=${whatsappMessage}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-2.5 px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-xs flex items-center justify-center gap-2 transition-colors"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>Send Payment Screenshot on WhatsApp</span>
+            </a>
+          </div>
+        </>
+      ) : (
+        <div className="space-y-4">
+          <div className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 text-xs sm:text-sm text-emerald-900 space-y-1.5">
+            <p className="font-bold flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              Pay on Delivery
+            </p>
+            <p className="text-emerald-800/90 text-xs leading-relaxed">
+              Please keep <strong>{formatCurrency(amount)}</strong> ready in cash or UPI when your hot food arrives. Our kitchen will start preparing your order as soon as you confirm.
+            </p>
+          </div>
+
           <button
             type="button"
             onClick={() =>
               onVerifyPayment({
                 order_id: orderId,
-                is_simulation: true,
+                payment_method: "cod",
               })
             }
             disabled={isVerifying}
-            id="done-paid-btn"
-            className="w-full py-3.5 px-4 rounded-2xl bg-primary hover:bg-primary-hover text-white font-extrabold text-sm shadow-lg shadow-orange-500/25 active:scale-98 transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+            id="confirm-cod-btn"
+            className="w-full py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/20 active:scale-98 transition-all flex items-center justify-center gap-2 disabled:opacity-60"
           >
             {isVerifying ? (
               <div className="flex items-center gap-2">
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                <span>Simulating Verification...</span>
+                <span>Confirming Order...</span>
               </div>
             ) : (
               <>
                 <CheckCircle2 className="w-5 h-5" />
-                <span>Done (I Have Paid) — Simulate Confirmation</span>
+                <span>Confirm Cash on Delivery Order</span>
               </>
             )}
           </button>
-        </div>
 
-        <p className="text-[11px] text-center text-slate-400">
-          🔒 Secure 256-bit Encrypted Checkout. In production, Razorpay webhooks and server signatures verify real bank transactions.
-        </p>
-      </div>
+          <a
+            href={`https://wa.me/${whatsappNumber}?text=${whatsappMessage}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full py-2.5 px-4 rounded-2xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-xs flex items-center justify-center gap-2 transition-colors"
+          >
+            <MessageCircle className="w-4 h-4 text-emerald-600" />
+            <span>Also Notify Kitchen on WhatsApp</span>
+          </a>
+        </div>
+      )}
+
+      <p className="text-[11px] text-center text-slate-400 mt-5">
+        Need help? Call or WhatsApp <strong className="text-slate-600">9284366544</strong>
+      </p>
     </div>
   );
 }

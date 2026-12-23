@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Product } from "@/types";
 import { useCart } from "@/contexts/cart-context";
 import { formatCurrency } from "@/lib/utils";
-import { Clock, Plus, Minus, Check } from "lucide-react";
+import { Plus, Minus, Check } from "lucide-react";
 
 interface FoodCardProps {
   product: Product;
@@ -48,14 +48,6 @@ export default function FoodCard({ product }: FoodCardProps) {
             />
           </div>
         </div>
-
-        {/* Prep Time Badge */}
-        {product.preparation_time_mins && (
-          <div className="absolute top-3 right-3 bg-navy/80 backdrop-blur-sm text-white px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1 shadow-sm">
-            <Clock className="w-3 h-3 text-orange-400" />
-            <span>{product.preparation_time_mins} mins</span>
-          </div>
-        )}
 
         {/* Availability Badge */}
         {!product.is_available && (

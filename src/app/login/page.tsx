@@ -12,7 +12,6 @@ import {
   EyeOff,
   ArrowRight,
   AlertCircle,
-  ShieldAlert,
 } from "lucide-react";
 
 export default function LoginPage() {
@@ -33,7 +32,7 @@ export default function LoginPage() {
     try {
       const res = await login(email, password);
       if (res.success) {
-        if (email.toLowerCase().includes("admin")) {
+        if (res.role === "admin") {
           router.push("/admin/dashboard");
         } else {
           router.push("/menu");
@@ -48,11 +47,6 @@ export default function LoginPage() {
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const fillAdminCredentials = () => {
-    setEmail("admin@shreefood.com");
-    setPassword("admin123");
   };
 
   return (
@@ -76,26 +70,6 @@ export default function LoginPage() {
           <p className="text-xs text-slate-500">
             Enter your registered Email ID and password to access your account
           </p>
-        </div>
-
-        {/* Single Admin Quick Access Helper */}
-        <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 flex items-center justify-between text-xs">
-          <div>
-            <p className="text-[11px] font-bold text-navy flex items-center gap-1.5">
-              <ShieldAlert className="w-3.5 h-3.5 text-orange-500" />
-              Kitchen Admin Portal
-            </p>
-            <p className="text-[10px] text-slate-500 font-mono">
-              admin@shreefood.com
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={fillAdminCredentials}
-            className="px-2.5 py-1.5 rounded-xl bg-navy hover:bg-slate-800 text-[11px] font-bold text-white shadow-xs transition-colors"
-          >
-            Fill Admin
-          </button>
         </div>
 
         {errorMessage && (

@@ -202,7 +202,6 @@ export default function AdminMenuPage() {
                   <th className="py-4 px-6">Dish</th>
                   <th className="py-4 px-6">Type</th>
                   <th className="py-4 px-6">Price</th>
-                  <th className="py-4 px-6">Prep Time</th>
                   <th className="py-4 px-6">Availability</th>
                   <th className="py-4 px-6 text-right">Actions</th>
                 </tr>
@@ -251,13 +250,6 @@ export default function AdminMenuPage() {
 
                     <td className="py-4 px-6 font-display font-extrabold text-sm text-navy">
                       {formatCurrency(p.price)}
-                    </td>
-
-                    <td className="py-4 px-6 text-slate-500">
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-slate-400" />
-                        {p.preparation_time_mins || 20}m
-                      </span>
                     </td>
 
                     <td className="py-4 px-6">

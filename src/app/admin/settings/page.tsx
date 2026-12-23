@@ -21,9 +21,9 @@ import {
 export default function AdminSettingsPage() {
   const [kitchenName, setKitchenName] = useState("श्री फूड");
   const [supportPhone, setSupportPhone] = useState("+91 92843 66544");
-  const [supportEmail, setSupportEmail] = useState("orders@shreefood.com");
+  const [supportEmail, setSupportEmail] = useState("shrifood1983@gmail.com");
   const [kitchenAddress, setKitchenAddress] = useState(
-    "Plot 42, Food Tech Park, Cyber City, Bangalore — 560100"
+    "Shivane, Pune - 411023"
   );
   const [deliveryFee, setDeliveryFee] = useState(40);
   const [freeDeliveryThreshold, setFreeDeliveryThreshold] = useState(499);
@@ -53,9 +53,20 @@ export default function AdminSettingsPage() {
         }
       }
     }
+
+    fetch("/api/kitchen-status", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((json) => {
+        if (json.success && typeof json.is_open === "boolean") {
+          setIsOpenToday(json.is_open);
+        }
+      })
+      .catch(() => {
+        // Keep default state
+      });
   }, []);
 
-  const handleSaveSettings = (e: React.FormEvent) => {
+  const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     const config = {
       kitchenName,
@@ -71,6 +82,16 @@ export default function AdminSettingsPage() {
 
     if (typeof window !== "undefined") {
       localStorage.setItem("ck_kitchen_settings", JSON.stringify(config));
+    }
+
+    try {
+      await fetch("/api/kitchen-status", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ is_open: isOpenToday }),
+      });
+    } catch {
+      // Ignore network errors while saving local settings
     }
 
     setSavedSuccess(true);

@@ -70,6 +70,7 @@ export default function CheckoutPage() {
     provider_order_id?: string;
     signature?: string;
     is_simulation?: boolean;
+    payment_method?: "upi" | "cod" | "razorpay";
   }) => {
     setIsVerifying(true);
     setError("");

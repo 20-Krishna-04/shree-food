@@ -13,11 +13,11 @@ export interface RegisteredCustomer {
   total_spent: number;
 }
 
-// Single Admin Definition
+// Single Admin Definition (overrideable via ADMIN_EMAIL / ADMIN_PASSWORD in .env.local)
 export const SINGLE_ADMIN = {
   id: "u-admin-shreefood-001",
-  email: "admin@shreefood.com",
-  password: "admin123",
+  email: process.env.ADMIN_EMAIL || "admin@shreefood.com",
+  password: process.env.ADMIN_PASSWORD || "admin123",
   name: "श्री फूड Admin",
   role: "admin" as const,
   phone: "+91 92843 66544",

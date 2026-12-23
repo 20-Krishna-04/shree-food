@@ -26,7 +26,7 @@ export const registerSchema = z
   });
 
 export const orderItemInputSchema = z.object({
-  product_id: z.string().uuid("Invalid product ID"),
+  product_id: z.string().min(1, "Invalid product ID"),
   quantity: z.number().int().min(1, "Quantity must be at least 1").max(50, "Max quantity is 50"),
 });
 
@@ -60,14 +60,15 @@ export const productSchema = z.object({
 });
 
 export const orderStatusUpdateSchema = z.object({
-  order_id: z.string().uuid("Invalid order ID"),
+  order_id: z.string().min(1, "Invalid order ID"),
   order_status: z.enum(["pending", "in_process", "completed", "cancelled"]),
 });
 
 export const paymentVerifySchema = z.object({
-  order_id: z.string().uuid("Invalid order ID"),
+  order_id: z.string().min(1, "Invalid order ID"),
   provider_payment_id: z.string().optional(),
   provider_order_id: z.string().optional(),
   signature: z.string().optional(),
   is_simulation: z.boolean().optional().default(false),
+  payment_method: z.enum(["upi", "cod", "razorpay"]).optional(),
 });

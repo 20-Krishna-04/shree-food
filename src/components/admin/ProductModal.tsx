@@ -28,7 +28,6 @@ export default function ProductModal({
   const [imageUrl, setImageUrl] = useState(product?.image_url || "");
   const [isVegetarian, setIsVegetarian] = useState(product?.is_vegetarian ?? true);
   const [isAvailable, setIsAvailable] = useState(product?.is_available ?? true);
-  const [prepTime, setPrepTime] = useState(product ? String(product.preparation_time_mins) : "20");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -53,7 +52,6 @@ export default function ProductModal({
         image_url: imageUrl,
         is_vegetarian: isVegetarian,
         is_available: isAvailable,
-        preparation_time_mins: parseInt(prepTime) || 20,
       });
       onClose();
     } catch (err: unknown) {
@@ -155,59 +153,42 @@ export default function ProductModal({
             </div>
           </div>
 
-          {/* Image URL & Prep Time */}
+          {/* Image URL */}
           <div className="space-y-2">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="sm:col-span-2">
-                <label className="block font-bold text-slate-700 mb-1">
-                  Photograph URL or File Upload *
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="url"
-                    value={imageUrl}
-                    onChange={(e) => setImageUrl(e.target.value)}
-                    placeholder="https://images.unsplash.com/... or upload"
-                    required
-                    className="w-full px-4 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                  />
-                  <label className="px-3 py-2 rounded-xl bg-orange-50 border border-orange-200 text-primary font-bold text-xs hover:bg-orange-100 cursor-pointer flex items-center gap-1 shrink-0">
-                    <Upload className="w-4 h-4" />
-                    <span>Upload</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) {
-                          const reader = new FileReader();
-                          reader.onloadend = () => {
-                            if (typeof reader.result === "string") {
-                              setImageUrl(reader.result);
-                            }
-                          };
-                          reader.readAsDataURL(file);
-                        }
-                      }}
-                    />
-                  </label>
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">
-                  Prep Time (mins)
-                </label>
+            <div>
+              <label className="block font-bold text-slate-700 mb-1">
+                Photograph URL or File Upload *
+              </label>
+              <div className="flex gap-2">
                 <input
-                  type="number"
-                  value={prepTime}
-                  onChange={(e) => setPrepTime(e.target.value)}
-                  placeholder="20"
-                  min="5"
-                  max="120"
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  type="url"
+                  value={imageUrl}
+                  onChange={(e) => setImageUrl(e.target.value)}
+                  placeholder="https://images.unsplash.com/... or upload"
+                  required
+                  className="w-full px-4 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
+                <label className="px-3 py-2 rounded-xl bg-orange-50 border border-orange-200 text-primary font-bold text-xs hover:bg-orange-100 cursor-pointer flex items-center gap-1 shrink-0">
+                  <Upload className="w-4 h-4" />
+                  <span>Upload</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        const reader = new FileReader();
+                        reader.onloadend = () => {
+                          if (typeof reader.result === "string") {
+                            setImageUrl(reader.result);
+                          }
+                        };
+                        reader.readAsDataURL(file);
+                      }
+                    }}
+                  />
+                </label>
               </div>
             </div>
 

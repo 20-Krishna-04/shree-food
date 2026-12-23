@@ -67,7 +67,7 @@ export default function ContactPage() {
               <h3 className="font-bold text-navy text-base">Email Support</h3>
               <p className="text-xs text-slate-500 mt-0.5">Guaranteed response in 2 hours</p>
               <p className="font-bold text-sm text-navy mt-1">
-                orders@shreefood.com
+                shrifood1983@gmail.com
               </p>
             </div>
           </div>
@@ -80,7 +80,7 @@ export default function ContactPage() {
               <h3 className="font-bold text-navy text-base">श्री फूड Kitchen Facility</h3>
               <p className="text-xs text-slate-500 mt-0.5">Commercial Dispatch Hub</p>
               <p className="text-xs text-slate-700 leading-relaxed mt-1">
-                Plot 42, Food Tech Park, Cyber City, Indiranagar, Bangalore — 560100
+                Shivane, Pune - 411023
               </p>
             </div>
           </div>

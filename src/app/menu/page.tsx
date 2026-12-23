@@ -38,6 +38,9 @@ function MenuContent() {
         if (json.success && json.data && json.data.length > 0) {
           setProducts(json.data);
         }
+        if (json.success && json.categories && json.categories.length > 0) {
+          setCategories(json.categories);
+        }
       } catch (e) {
         console.warn("Failed to fetch products API, using catalog fallback", e);
       } finally {

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { getOrderFromStore } from "@/lib/order-store";
 
 export async function GET(
   _request: Request,
@@ -20,29 +21,36 @@ export async function GET(
       isAdmin = profile?.role === "admin";
     }
 
-    const { data: order, error } = await supabase
-      .from("orders")
-      .select("*, order_items(*)")
-      .eq("id", params.id)
-      .single();
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (uuidRegex.test(params.id)) {
+      const { data: order, error } = await supabase
+        .from("orders")
+        .select("*, order_items(*)")
+        .eq("id", params.id)
+        .single();
 
-    if (error || !order) {
-      // In demo mode or if order in demo memory
-      return NextResponse.json(
-        { error: "Order not found" },
-        { status: 404 }
-      );
+      if (!error && order) {
+        // Ownership check: Customer can only view their own order
+        if (!isAdmin && user && order.user_id !== user.id) {
+          return NextResponse.json(
+            { error: "Forbidden: You do not have permission to view this order" },
+            { status: 403 }
+          );
+        }
+        return NextResponse.json({ success: true, data: order });
+      }
     }
 
-    // Ownership check: Customer can only view their own order
-    if (!isAdmin && user && order.user_id !== user.id) {
-      return NextResponse.json(
-        { error: "Forbidden: You do not have permission to view this order" },
-        { status: 403 }
-      );
+    // Fallback to shared in-memory order store
+    const localOrder = getOrderFromStore(params.id);
+    if (localOrder) {
+      return NextResponse.json({ success: true, data: localOrder });
     }
 
-    return NextResponse.json({ success: true, data: order });
+    return NextResponse.json(
+      { error: "Order not found" },
+      { status: 404 }
+    );
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Internal Server Error";
     return NextResponse.json({ error: msg }, { status: 500 });

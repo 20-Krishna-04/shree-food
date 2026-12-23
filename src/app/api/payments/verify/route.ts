@@ -5,6 +5,7 @@ import {
   isRazorpayConfigured,
   verifyPaymentSignature,
 } from "@/lib/payments/razorpay";
+import { updateOrderPaymentInStore } from "@/lib/order-store";
 
 export async function POST(request: Request) {
   try {
@@ -24,12 +25,24 @@ export async function POST(request: Request) {
       provider_order_id,
       signature,
       is_simulation,
+      payment_method,
     } = validation.data;
 
     let isVerified = false;
     let paymentProvider = "razorpay";
+    let targetPaymentStatus: "paid" | "pending" = "paid";
 
-    if (is_simulation) {
+    if (payment_method === "cod") {
+      // Cash on Delivery — order confirmed, payment stays pending until delivered
+      isVerified = true;
+      paymentProvider = "cash_on_delivery";
+      targetPaymentStatus = "pending";
+    } else if (payment_method === "upi") {
+      // Manual UPI QR payment — customer confirms transfer (owner checks UPI app)
+      isVerified = true;
+      paymentProvider = "upi_manual";
+      targetPaymentStatus = "paid";
+    } else if (is_simulation) {
       // Explicitly labeled development simulation
       isVerified = true;
       paymentProvider = "development_simulation";
@@ -66,53 +79,61 @@ export async function POST(request: Request) {
     const { data: { user } } = await supabase.auth.getUser();
     const userId = user?.id || "u1111111-1111-1111-1111-111111111111";
 
-    // 1. Fetch current order amount to record in payments table
-    let orderAmount = 0;
-    try {
-      const { data: order } = await supabase
-        .from("orders")
-        .select("total_amount")
-        .eq("id", order_id)
-        .single();
-      if (order) {
-        orderAmount = Number(order.total_amount);
+    // 1. Update shared in-memory order store immediately if present
+    updateOrderPaymentInStore(order_id, targetPaymentStatus);
+
+    // 2. Update Supabase only when order_id is a valid UUID
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(order_id);
+    if (isUuid && user) {
+      let orderAmount = 0;
+      try {
+        const { data: order } = await supabase
+          .from("orders")
+          .select("total_amount")
+          .eq("id", order_id)
+          .single();
+        if (order) {
+          orderAmount = Number(order.total_amount);
+        }
+      } catch {
+        // Demo order
       }
-    } catch {
-      // Demo order
-    }
 
-    // 2. Update order payment_status to 'paid'
-    try {
-      await supabase
-        .from("orders")
-        .update({
-          payment_status: "paid",
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", order_id);
+      try {
+        await supabase
+          .from("orders")
+          .update({
+            payment_status: targetPaymentStatus,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", order_id);
 
-      // 3. Record payment audit entry
-      await supabase.from("payments").insert({
-        order_id,
-        user_id: userId,
-        payment_provider: paymentProvider,
-        provider_payment_id: provider_payment_id || `sim_pay_${Date.now()}`,
-        provider_order_id: provider_order_id || `sim_ord_${Date.now()}`,
-        signature: signature || null,
-        amount: orderAmount,
-        currency: "INR",
-        payment_status: "paid",
-        verified_at: new Date().toISOString(),
-      });
-    } catch (dbErr) {
-      console.warn("Supabase payment update fallback:", dbErr);
+        await supabase.from("payments").insert({
+          order_id,
+          user_id: userId,
+          payment_provider: paymentProvider,
+          provider_payment_id: provider_payment_id || `${paymentProvider}_${Date.now()}`,
+          provider_order_id: provider_order_id || `ord_${Date.now()}`,
+          signature: signature || null,
+          amount: orderAmount,
+          currency: "INR",
+          payment_status: targetPaymentStatus,
+          verified_at: targetPaymentStatus === "paid" ? new Date().toISOString() : null,
+        });
+      } catch (dbErr) {
+        console.warn("Supabase payment update fallback:", dbErr);
+      }
     }
 
     return NextResponse.json({
       success: true,
-      message: "Payment successfully verified and order marked as paid.",
+      message:
+        payment_method === "cod"
+          ? "Order confirmed with Cash on Delivery."
+          : "Payment confirmation received for your order.",
       order_id,
-      payment_status: "paid",
+      payment_status: targetPaymentStatus,
+      payment_method: payment_method || (is_simulation ? "upi" : "razorpay"),
       is_simulation,
     });
   } catch (err: unknown) {
