@@ -37,12 +37,14 @@ export async function POST(request: Request) {
 
         return NextResponse.json({
           success: true,
-          user: profile || {
+          user: {
             id: data.user.id,
-            full_name: data.user.user_metadata?.full_name || "Customer",
-            email: data.user.email,
-            role: "customer",
-            created_at: data.user.created_at,
+            full_name: profile?.full_name || data.user.user_metadata?.full_name || "Customer",
+            email: profile?.email || data.user.email,
+            phone: profile?.phone || data.user.user_metadata?.phone || null,
+            address: profile?.address || data.user.user_metadata?.address || null,
+            role: profile?.role || "customer",
+            created_at: profile?.created_at || data.user.created_at,
           },
         });
       }

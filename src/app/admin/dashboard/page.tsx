@@ -138,7 +138,7 @@ export default function AdminDashboardPage() {
       supabase.removeChannel(channel);
       clearInterval(interval);
     };
-  }, [fetchOrders, supabase]);
+  }, [fetchOrders, fetchKitchenStatus, supabase]);
 
   // Update order status via API
   const handleUpdateStatus = async (orderId: string, newStatus: OrderStatus) => {
