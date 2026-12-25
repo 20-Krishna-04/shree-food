@@ -101,7 +101,12 @@ export default function Footer() {
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-primary shrink-0" />
-                <a href="mailto:shrifood1983@gmail.com" className="hover:text-primary transition-colors">
+                <a
+                  href="https://mail.google.com/mail/?view=cm&fs=1&to=shrifood1983@gmail.com&su=Shree%20Food%20Inquiry"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-primary transition-colors"
+                >
                   shrifood1983@gmail.com
                 </a>
               </li>

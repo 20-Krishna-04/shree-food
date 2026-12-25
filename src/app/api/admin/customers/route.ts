@@ -47,7 +47,7 @@ export async function GET() {
     try {
       const { data: profiles, error: pError } = await supabase
         .from("profiles")
-        .select("id, full_name, role, phone, created_at")
+        .select("id, full_name, email, role, phone, address, created_at")
         .order("created_at", { ascending: false });
 
       const { data: orders } = await supabase
@@ -68,8 +68,9 @@ export async function GET() {
             return {
               id: p.id,
               full_name: p.full_name,
-              email: `${p.full_name.toLowerCase().replace(/[^a-z0-9]/g, "")}@example.com`,
+              email: p.email || "N/A",
               phone: p.phone || "N/A",
+              address: p.address || "N/A",
               created_at: p.created_at,
               total_orders: totalOrders,
               total_spent: totalSpent,
