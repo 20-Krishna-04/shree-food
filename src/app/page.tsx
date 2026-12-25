@@ -50,7 +50,7 @@ export default function HomePage() {
               </div>
 
               <p className="text-slate-600 text-sm sm:text-base max-w-xl mx-auto lg:mx-0 leading-relaxed">
-                <strong className="text-navy font-bold">श्री फूड</strong> — Freshly prepared meals with hygienic ingredients and a touch of home. व्हेज बिर्याणी, पुलाव, गरमागरम पाव भाजी, गुलाब जाम, बटाटा वडा आणि साजूक तुपातील पुरण पोळी!
+                <strong className="text-navy font-bold">श्री फूड</strong> — Freshly prepared meals with hygienic ingredients and a touch of home. व्हेज बिर्याणी, पुलाव, गरमागरम पाव भाजी, गुलाब जाम, वडा पाव आणि साजूक तुपातील पुरण पोळी!
               </p>
 
               {/* Action Buttons */}
