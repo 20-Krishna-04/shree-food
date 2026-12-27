@@ -12,6 +12,7 @@ import {
   Users,
   BarChart3,
   Settings,
+  Sparkles,
   LogOut,
   ChefHat,
   ArrowLeft,
@@ -49,6 +50,11 @@ export default function AdminSidebar() {
       name: "Analytics",
       href: "/admin/analytics",
       icon: <BarChart3 className="w-4 h-4" />,
+    },
+    {
+      name: "AI Marketing Agent",
+      href: "/admin/marketing",
+      icon: <Sparkles className="w-4 h-4" />,
     },
     {
       name: "Settings",
