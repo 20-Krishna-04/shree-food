@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/contexts/auth-context";
 import { useCart } from "@/contexts/cart-context";
+import { useTheme } from "@/contexts/theme-context";
 import Image from "next/image";
 import {
   ShoppingBag,
@@ -15,12 +16,15 @@ import {
   LogOut,
   ChevronDown,
   ClipboardList,
+  Sun,
+  Moon,
 } from "lucide-react";
 
 export default function Navbar() {
   const pathname = usePathname();
   const { user, profile, isAdmin, logout, switchDemoRole } = useAuth();
   const { itemCount } = useCart();
+  const { isDark, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
 
@@ -98,7 +102,23 @@ export default function Navbar() {
           </nav>
 
           {/* Right Action Buttons */}
-          <div className="flex items-center gap-3 sm:gap-4">
+          <div className="flex items-center gap-2.5 sm:gap-3.5">
+            {/* Dark / Light Theme Toggle */}
+            <button
+              type="button"
+              id="nav-theme-toggle-btn"
+              onClick={toggleTheme}
+              className="p-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-orange-100 hover:text-primary transition-all flex items-center justify-center focus:outline-none"
+              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+              title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            >
+              {isDark ? (
+                <Sun className="w-5 h-5 text-amber-400" />
+              ) : (
+                <Moon className="w-5 h-5 text-slate-700" />
+              )}
+            </button>
+
             {/* Shopping Cart Button */}
             <Link
               href="/cart"

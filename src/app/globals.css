@@ -49,3 +49,167 @@ body {
   backdrop-filter: blur(12px);
   border: 1px solid rgba(254, 215, 170, 0.4);
 }
+
+/* ==============================================================================
+   GLOBAL DARK MODE THEME (html.dark)
+   Applies cleanly across Storefront, Customer pages, and Admin Dashboard
+   ============================================================================== */
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark body {
+  background-color: #0B1120;
+  color: #F1F5F9;
+}
+
+html.dark ::-webkit-scrollbar-track {
+  background: #0F172A;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* Core surface overrides */
+html.dark .bg-white {
+  background-color: #111827;
+}
+
+html.dark .bg-white\/95,
+html.dark .bg-white\/90 {
+  background-color: rgba(17, 24, 39, 0.92);
+}
+
+html.dark .bg-white\/60 {
+  background-color: rgba(17, 24, 39, 0.6);
+}
+
+html.dark .bg-cream,
+html.dark .bg-cream\/60,
+html.dark .bg-cream\/70,
+html.dark .bg-cream\/40 {
+  background-color: #0B1120;
+}
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/80,
+html.dark .bg-slate-50\/70 {
+  background-color: #0F172A;
+}
+
+html.dark .bg-slate-100,
+html.dark .bg-slate-100\/80 {
+  background-color: #1E293B;
+}
+
+html.dark .bg-orange-50,
+html.dark .bg-orange-50\/60,
+html.dark .bg-orange-50\/50 {
+  background-color: rgba(249, 115, 22, 0.14);
+}
+
+html.dark .bg-orange-100,
+html.dark .bg-orange-100\/90 {
+  background-color: rgba(249, 115, 22, 0.22);
+}
+
+html.dark .bg-amber-100\/70 {
+  background-color: rgba(120, 53, 15, 0.25);
+}
+
+/* Typography overrides */
+html.dark .text-navy {
+  color: #F8FAFC;
+}
+
+html.dark .text-slate-800,
+html.dark .text-slate-700 {
+  color: #E2E8F0;
+}
+
+html.dark .text-slate-600,
+html.dark .text-slate-500 {
+  color: #94A3B8;
+}
+
+html.dark .text-orange-900,
+html.dark .text-orange-800 {
+  color: #FDBA74;
+}
+
+/* Borders */
+html.dark .border-orange-100,
+html.dark .border-orange-100\/80,
+html.dark .border-orange-100\/90,
+html.dark .border-orange-100\/70,
+html.dark .border-orange-200,
+html.dark .border-orange-200\/80,
+html.dark .border-orange-200\/60 {
+  border-color: rgba(251, 146, 60, 0.22);
+}
+
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-200\/80 {
+  border-color: #1E293B;
+}
+
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1E293B;
+}
+
+/* Hero warm gradient in dark mode */
+html.dark .from-cream-light {
+  --tw-gradient-from: #0F172A var(--tw-gradient-from-position);
+  --tw-gradient-to: rgba(15, 23, 42, 0) var(--tw-gradient-to-position);
+}
+
+html.dark .via-cream {
+  --tw-gradient-stops: var(--tw-gradient-from), #0B1120 var(--tw-gradient-via-position), var(--tw-gradient-to);
+}
+
+html.dark .to-cream-dark\/50 {
+  --tw-gradient-to: rgba(30, 41, 59, 0.6) var(--tw-gradient-to-position);
+}
+
+/* Inputs & form controls */
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark textarea,
+html.dark select {
+  background-color: #0F172A;
+  border-color: #334155;
+  color: #F8FAFC;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748B;
+}
+
+html.dark .glass-card {
+  background: rgba(17, 24, 39, 0.9);
+  border-color: rgba(251, 146, 60, 0.25);
+}
+
+/* Preserve white text on dark buttons and navy sidebar */
+html.dark header.bg-white\/90,
+html.dark header.bg-white {
+  background-color: rgba(15, 23, 42, 0.94);
+  border-color: #1E293B;
+}
+
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-50\/70:hover,
+html.dark .hover\:bg-slate-100:hover {
+  background-color: #1E293B;
+}
+
+html.dark .hover\:bg-orange-50:hover,
+html.dark .hover\:bg-orange-100:hover {
+  background-color: rgba(249, 115, 22, 0.22);
+}
