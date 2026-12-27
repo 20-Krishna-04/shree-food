@@ -24,14 +24,14 @@ export default function HomePage() {
     <div className="space-y-16 sm:space-y-24 pb-20 overflow-hidden">
       {/* 1. HERO SECTION */}
       <section className="relative bg-gradient-to-br from-cream-light via-cream to-cream-dark/50 pt-8 pb-12 sm:pt-12 sm:pb-16 overflow-hidden border-b border-orange-100/70">
-        <div className="absolute -top-24 right-0 w-[520px] h-[520px] rounded-full bg-orange-200/25 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 left-0 w-[380px] h-[380px] rounded-full bg-amber-100/40 blur-3xl pointer-events-none" />
+        <div className="absolute -top-24 right-0 w-[520px] h-[520px] rounded-full bg-orange-200/25 dark:bg-orange-500/10 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 left-0 w-[380px] h-[380px] rounded-full bg-amber-100/40 dark:bg-amber-500/5 blur-3xl pointer-events-none" />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             {/* Left Content */}
             <div className="lg:col-span-6 space-y-5 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-orange-100/90 border border-orange-200 text-orange-900 text-xs sm:text-sm font-bold shadow-xs">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-orange-100/90 dark:bg-orange-500/20 border border-orange-200 dark:border-orange-400/30 text-orange-900 dark:text-orange-200 text-xs sm:text-sm font-bold shadow-xs">
                 <Flame className="w-4 h-4 text-primary animate-bounce" />
                 <span>वाढदिवस व पार्टी ऑर्डर स्विकारली जाईल • संपर्क: 9284366544</span>
               </div>
@@ -76,18 +76,18 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Right Hero: Shri Food Emblem Artwork blended like reference layout */}
+            {/* Right Hero: Transparent Shri Food Emblem for Light & Dark Mode */}
             <div className="lg:col-span-6 relative">
               <Link href="/menu" className="block group mx-auto max-w-2xl">
                 <div className="relative flex items-center justify-center">
-                  <div className="absolute inset-6 rounded-full bg-amber-200/30 blur-3xl -z-10" />
+                  <div className="absolute inset-8 rounded-full bg-amber-200/30 dark:bg-orange-500/15 blur-3xl -z-10" />
                   <Image
-                    src="/images/shri-food-hero.jpg"
+                    src="/images/shri-food-hero.png"
                     alt="Shri Food — Homemade Food, Freshly Prepared With Love"
-                    width={1536}
-                    height={1024}
+                    width={600}
+                    height={400}
                     priority
-                    className="w-full h-auto object-contain mix-blend-multiply drop-shadow-sm transition-transform duration-500 group-hover:scale-[1.02]"
+                    className="w-full h-auto object-contain drop-shadow-xl transition-transform duration-500 group-hover:scale-[1.02]"
                   />
                 </div>
               </Link>
