@@ -1,5 +1,5 @@
 # 🍲 श्री फूड (Shree Food) — Cloud Kitchen Web Application
-
+[Shree Food — Full-Stack Cloud Kitchen & Live Ordering Platform](https://shree-food.onrender.com)
 A full-stack commercial Online Food Ordering and Cloud Kitchen Management System for **श्री फूड**, engineered with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, **Supabase PostgreSQL & Realtime**, and **UPI QR & WhatsApp Direct Ordering**.
 
 ---
