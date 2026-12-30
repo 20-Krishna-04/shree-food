@@ -3,7 +3,9 @@
 A full-stack commercial Online Food Ordering and Cloud Kitchen Management System for **श्री फूड**, engineered with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, **Supabase PostgreSQL & Realtime**, and **UPI QR & WhatsApp Direct Ordering**.
 
 ---
+<img width="1917" height="882" alt="Screenshot 2026-12-30 190219" src="https://github.com/user-attachments/assets/5896cf99-edbe-487d-8861-cfde6626215a" />
 
+---
 ## 📑 Table of Contents
 
 1. [Project Overview](#1-project-overview)
@@ -22,30 +24,21 @@ A full-stack commercial Online Food Ordering and Cloud Kitchen Management System
 
 ---
 
-## 1. Project Overview
+## Project Overview
 
 **श्री फूड** is a cloud kitchen platform designed for online ordering of authentic vegetarian delicacies. It features:
-- **Our Dishes (आपले पदार्थ):** व्हेज बिर्याणी (Veg Biryani), पुलाव (Veg Pulao), पाव भाजी (Pav Bhaji), गुलाब जाम (Gulab Jamun), बटाटा वडा (Batata Vada), पुरण पोळी (Puran Poli).
-- **Party & Birthday Bookings:** Custom order bookings and WhatsApp integration (`9284366544`).
+- **Bookings:** Custom order bookings and WhatsApp integration.
 - **Customer Registration & Auth:** Secure credential authentication for customers and single administrator.
 - **Admin Kitchen Dashboard:** Real-time Kanban order pipeline (*Pending → In Process → Completed*), dish management, and customer directories.
 
 ---
 
-## 2. Dishes & Menu (आपले पदार्थ)
-
-1. **व्हेज बिर्याणी (Veg Biryani)** — ₹140
-2. **पुलाव (Veg Pulao)** — ₹120
-3. **पाव भाजी (Special Pav Bhaji)** — ₹110
-4. **गुलाब जाम (Gulab Jamun - 2 Pcs)** — ₹50
-5. **बटाटा वडा (Batata Vada - 2 Pcs)** — ₹50
-6. **पुरण पोळी (Puran Poli - 2 Pcs)** — ₹80
 - **Authoritative Price Recalculation:** Prices and subtotal calculations are verified strictly on the server against the database. Customer-submitted prices are never trusted.
 - **Checkout & UPI QR Modal (`/checkout/[id]`):** Centered modal displaying UPI QR code from `/images/qr-code.png`, total payable amount, step-by-step payment instructions, and simulated verification with explicit developer labelling.
 - **Live Order Tracking (`/order-tracking/[id]`):** Real-time 3-stage progress timeline (*Pending → In Process → Completed*) subscribed to Supabase Realtime (`postgres_changes`).
 - **Account & Orders (`/login`, `/register`, `/my-orders`):** Secure customer credentials authentication, order history, and direct order tracking access.
 
-### B. Admin & Kitchen Dashboard
+### Admin & Kitchen Dashboard
 - **Operations Dashboard (`/admin/dashboard`):** Real-time statistic cards (*Total Orders, Pending Orders, In Kitchen, Completed Orders, Total Revenue, Today's Sales*), live audio chime on incoming orders, best-selling dishes ranking, and live activity feed.
 - **Order Management Board (`/admin/orders`):** Three-column Kanban pipeline:
   - **Column 1: PENDING** — Incoming verified orders with "Accept & Process" action.
@@ -59,7 +52,7 @@ A full-stack commercial Online Food Ordering and Cloud Kitchen Management System
 
 ---
 
-## 2. Technologies Used
+## Technologies Used
 
 - **Frontend:** Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Lucide React Icons
 - **Backend:** Next.js Route Handlers (`/api/*`), Server Actions & Server Components
@@ -72,7 +65,7 @@ A full-stack commercial Online Food Ordering and Cloud Kitchen Management System
 
 ---
 
-## 3. Installation Instructions
+## Installation Instructions
 
 ### Prerequisites
 - Node.js 18.17+ or Node.js 20+
@@ -94,7 +87,7 @@ cp .env.example .env.local
 
 ---
 
-## 4. Supabase Setup
+## Supabase Setup
 
 1. Log in to [Supabase](https://supabase.com) and click **New Project**.
 2. Name your project (e.g. `cloud-kitchen`) and set a secure database password.
@@ -106,29 +99,7 @@ cp .env.example .env.local
 
 ---
 
-## 5. SQL Migration Instructions
-
-1. Open your Supabase Dashboard and go to the **SQL Editor**.
-2. Click **New Query**.
-3. Copy and paste the entire contents of [`supabase/migrations/20260201000000_initial_schema.sql`](file:///c:/Users/HP/Desktop/Projects/Shree%20Food%20%28Cloud%20Kitchen%29/supabase/migrations/20260201000000_initial_schema.sql) into the editor.
-4. Click **Run** (Ctrl + Enter). This creates:
-   - Tables: `profiles`, `categories`, `products`, `orders`, `order_items`, `payments`.
-   - Updated_at and user registration triggers.
-   - Row Level Security (RLS) policies.
-   - Realtime publication on the `orders` table.
-5. Create another query, paste the contents of [`supabase/seed.sql`](file:///c:/Users/HP/Desktop/Projects/Shree%20Food%20%28Cloud%20Kitchen%29/supabase/seed.sql), and click **Run**.
-6. This populates your initial menu catalog with authentic Indian meals, biryanis, sourdough pizzas, burgers, snacks, desserts, and beverages.
-
-### Enabling Realtime on Orders
-The migration script automatically runs:
-```sql
-ALTER PUBLICATION supabase_realtime ADD TABLE public.orders;
-```
-To verify, go to **Database → Publications → supabase_realtime** in the Supabase Dashboard and ensure `orders` is enabled.
-
----
-
-## 6. Authentication Configuration
+## Authentication Configuration
 
 The application uses role-based authentication where:
 - Customers can only read and manage their own orders and profile.
@@ -142,38 +113,7 @@ The application uses role-based authentication where:
 
 ---
 
-## 7. Environment Variables
-
-Configure `.env.local` using `.env.example`:
-
-```env
-# Supabase Configuration
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
-
-# App URL
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-
-# Auth.js / NextAuth Session Secret
-AUTH_SECRET=cloud_kitchen_super_secret_session_token_min_32_chars
-NEXTAUTH_SECRET=cloud_kitchen_super_secret_session_token_min_32_chars
-AUTH_URL=http://localhost:3000
-
-# Payment Gateway Configuration
-# Set to 'demo' for simulated testing or 'production' for live Razorpay
-PAYMENT_MODE=demo
-
-# Razorpay Keys (Keep server secrets confidential)
-RAZORPAY_KEY_ID=rzp_test_yourkeyid
-RAZORPAY_KEY_SECRET=your_razorpay_secret
-RAZORPAY_WEBHOOK_SECRET=your_webhook_secret
-NEXT_PUBLIC_RAZORPAY_KEY_ID=rzp_test_yourkeyid
-```
-
----
-
-## 8. Admin Account Setup
+## Admin Account Setup
 
 To maintain security, no default public admin account exists. Follow these steps to promote your account:
 
@@ -193,7 +133,7 @@ WHERE id = (SELECT id FROM auth.users WHERE email = 'your-email@example.com');
 
 ---
 
-## 9. Local Development
+## Local Development
 
 ```bash
 # Run local development server
@@ -206,7 +146,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## 10. Testing and Validation
+## Testing and Validation
 
 Run the test suite and validation checks:
 
@@ -235,29 +175,9 @@ npm run build
 
 ---
 
-## 11. Vercel Deployment
-
-1. Push your repository to **GitHub**:
-```bash
-git add .
-git commit -m "feat: complete cloud kitchen full-stack web application"
-git push origin main
-```
-2. Log in to [Vercel](https://vercel.com) and click **Add New → Project**.
-3. Import your `cloud-kitchen` repository.
-4. Under **Environment Variables**, add all keys from `.env.example`:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY`
-   - `AUTH_SECRET`
-   - `AUTH_URL` (set to your Vercel deployment URL, e.g. `https://your-kitchen.vercel.app`)
-   - `PAYMENT_MODE` (`demo` or `production`)
-   - `RAZORPAY_KEY_ID` & `RAZORPAY_KEY_SECRET`
-5. Click **Deploy**. Vercel will build and launch your application globally on its high-speed Edge Network.
-
 ---
 
-## 12. Payment Gateway Configuration
+## Payment Gateway Configuration
 
 ### Development Simulation Mode (`PAYMENT_MODE=demo`)
 - The checkout modal displays the UPI QR code from `/images/qr-code.png`.
@@ -276,7 +196,7 @@ git push origin main
 
 ---
 
-## 13. Project Directory Structure
+## Project Directory Structure
 
 ```
 ├── public/
